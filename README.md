@@ -1,119 +1,62 @@
-<h1 align="center">🌐 Portfólio – Matheus Bezerra Santos</h1>
+# Portfólio de Matheus Bezerra
 
-<p align="center">Meu portfólio profissional desenvolvido para apresentar meus projetos, habilidades e trajetória na tecnologia.</p>
+Site: https://portifoliomatheusgbs.netlify.app
 
----
+Meu portfólio pessoal. Reúne meus projetos, certificações, publicação acadêmica e formas de contato.
 
-## 📛 Badges
+Sou estudante de Desenvolvimento de Software Multiplataforma (DSM) na FATEC Porto Ferreira e pesquisador acadêmico, com foco em Engenharia de Software, FinOps, Cibersegurança e IA aplicada.
 
-<p align="center">
+## O que tem no site
 
-  <!-- Linguagens -->
-  <img src="https://img.shields.io/badge/HTML5-E34F26?style=for-the-badge&logo=html5&logoColor=white"/>
-  <img src="https://img.shields.io/badge/CSS3-1572B6?style=for-the-badge&logo=css3&logoColor=white"/>
-  <img src="https://img.shields.io/badge/JavaScript-F7DF1E?style=for-the-badge&logo=javascript&logoColor=black"/>
+- Sobre mim, pesquisa e áreas em estudo
+- Stack técnica
+- Projetos, com capa, descrição e links
+- Publicação acadêmica
+- Certificações, com link para cada credencial
+- Formulário de contato
 
-  <!-- Ferramentas -->
-  <img src="https://img.shields.io/badge/AOS.js-000000?style=for-the-badge&logo=javascript&logoColor=white"/>
+## Tecnologias
 
-  <!-- Status -->
-  <img src="https://img.shields.io/badge/Status-Online-brightgreen?style=for-the-badge"/>
+- HTML5, CSS3 e JavaScript
+- Bootstrap 5 e Bootstrap Icons
+- AOS, Isotope, Typed.js e PureCounter
+- Netlify (hospedagem e formulário de contato)
 
-</p>
+O layout parte de um template da BootstrapMade, que adaptei com meu conteúdo e meus ajustes.
 
----
+## Estrutura
 
-# 🇧🇷 Versão em Português (PT-BR)
+```
+.
+├── index.html
+├── obrigado.html        página exibida após enviar o formulário
+├── netlify.toml
+└── assets
+    ├── css
+    ├── js
+    ├── img              fotos, capas dos projetos e badges
+    ├── vendor           bibliotecas
+    └── Curriculo.pdf
+```
 
-## 👨‍💻 Sobre Mim
+## Como rodar localmente
 
-Sou **Matheus Bezerra Santos**, desenvolvedor em formação e transição para a área de tecnologia, com foco em:
+Não precisa instalar nada. Abra o `index.html` no navegador, ou sirva a pasta com qualquer servidor estático:
 
-- **Análise de Dados**
-- **Desenvolvimento Multiplataforma**
-- **Desenvolvimento Web**
-- **Machine Learning com Python**
+```bash
+python3 -m http.server 8000
+```
 
-Busco aprender continuamente e aplicar soluções eficientes a problemas reais.
+Depois acesse http://localhost:8000.
 
----
+## Publicação
 
-## 📁 Sobre o Projeto
+O site é publicado no Netlify a partir deste repositório. Cada push na branch principal gera um novo deploy.
 
-Este é meu **portfólio profissional**, desenvolvido para destacar:
+O formulário de contato usa o Netlify Forms. As mensagens aparecem no painel do Netlify, em **Forms**, e podem ser enviadas por e-mail em **Form notifications**.
 
-- Minha trajetória na tecnologia  
-- Meus principais projetos  
-- Habilidades e ferramentas que domino  
-- Design moderno e responsivo  
+## Contato
 
-
----
-
-## 🚀 Funcionalidades
-
-- ✔️ Site moderno e responsivo  
-- ✔️ Animações suaves com AOS.js  
-- ✔️ Sessões organizadas (sobre, habilidades, projetos, contato)  
-- ✔️ Layout limpo e minimalista  
-- ✔️ Pronto para hospedagem no GitHub Pages  
-
----
-
-## 🧪 Tecnologias
-
-- HTML5  
-- CSS3  
-- JavaScript  
-- AOS.js  
-- Bootstrapmade  
-- PHP para backend  
-
----
-
-# 🇺🇸 English Version (EN)
-
-## 👨‍💻 About Me
-
-I am **Matheus Bezerra Santos**, a developer in training and transitioning into the technology field, focusing on:
-
-- **Data Analysis**  
-- **Multiplatform Development**  
-- **Web Development**  
-- **Machine Learning with Python**  
-
-I constantly seek to learn and apply efficient solutions to real-world problems.
-
----
-
-## 📁 About the Project
-
-This is my **professional portfolio**, developed to highlight:
-
-- My journey in the tech world  
-- My main projects  
-- Skills and tools I master  
-- A modern and responsive design  
-
----
-
-## 🚀 Features
-
-- ✔️ Modern and responsive website  
-- ✔️ Smooth animations using AOS.js  
-- ✔️ Well-structured sections (about, skills, projects, contact)  
-- ✔️ Clean and minimalist layout  
-- ✔️ Ready for deployment on GitHub Pages  
-
----
-
-## 🧪 Technologies
-
-- HTML5  
-- CSS3  
-- JavaScript  
-- AOS.js  
-- Bootstrapmade  
-- PHP for backend  
-
----
+- LinkedIn: https://www.linkedin.com/in/matheus-bezerra
+- GitHub: https://github.com/matheusbezerrasantos2015-hash
+- E-mail: matheusbezerra7gbs@gmail.com
