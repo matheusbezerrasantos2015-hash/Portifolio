@@ -1,71 +1,80 @@
-/**
- * Formulário de contato com Netlify Forms (envio sem recarregar a página).
- * Sem JavaScript o formulário continua funcionando: o navegador envia o POST
- * normalmente e o Netlify redireciona para /obrigado/.
- * Se o envio falhar, a pessoa recebe um link de e-mail já preenchido,
- * para a mensagem nunca se perder.
- */
-(function () {
+/* Netlify Forms. A página de agradecimento atende também ao POST nativo. */
+(() => {
   'use strict';
 
-  var form = document.querySelector('form[name="contato"]');
+  const form = document.querySelector('form[name="contato"]');
   if (!form) return;
 
-  var EMAIL = 'matheusbezerra7gbs@gmail.com';
-  var loading = form.querySelector('.loading');
-  var errorBox = form.querySelector('.error-message');
-  var sentBox = form.querySelector('.sent-message');
-  var button = form.querySelector('button[type="submit"]');
-
-  function t(pt) {
-    return (window.PortfolioI18n && window.PortfolioI18n.t) ? window.PortfolioI18n.t(pt) : pt;
-  }
+  const loading = form.querySelector('.loading');
+  const errorBox = form.querySelector('.error-message');
+  const sentBox = form.querySelector('.sent-message');
+  const button = form.querySelector('button[type="submit"]');
+  const fields = [...form.querySelectorAll('[required]')];
+  let errorData;
+  const t = (key, fallback) => window.PortfolioI18n?.t(key, fallback) ?? fallback;
 
   function show(box) {
-    [loading, errorBox, sentBox].forEach(function (b) { b.classList.remove('d-block'); });
-    if (box) box.classList.add('d-block');
+    for (const message of [loading, errorBox, sentBox]) message.classList.toggle('d-block', message === box);
   }
 
-  function mailtoLink() {
-    var data = new FormData(form);
-    var subject = t('Contato pelo portfólio');
-    var body = (data.get('message') || '') + '\n\n' + (data.get('name') || '') + ' <' + (data.get('email') || '') + '>';
-    return 'mailto:' + EMAIL + '?subject=' + encodeURIComponent(subject) + '&body=' + encodeURIComponent(body);
+  function renderError() {
+    const subject = t('contact-email-subject', 'Contato pelo portfólio') + ' — ' + errorData.get('assunto');
+    const body = errorData.get('message') + '\n\n' + errorData.get('name') + ' <' + errorData.get('email') + '>';
+    const link = document.createElement('a');
+    link.href = 'mailto:matheusbezerra7gbs@gmail.com?subject=' + encodeURIComponent(subject) +
+      '&body=' + encodeURIComponent(body);
+    link.textContent = t('contact-email-link', 'Enviar por e-mail');
+    errorBox.replaceChildren(t('contact-error', 'Não foi possível enviar agora. Você pode tentar de novo ou enviar a mensagem por e-mail:') + ' ', link);
   }
 
-  function showError() {
-    errorBox.textContent = t('Não foi possível enviar agora. Você pode tentar de novo ou enviar a mensagem por e-mail:') + ' ';
-    var link = document.createElement('a');
-    link.href = mailtoLink();
-    link.textContent = t('Enviar por e-mail');
-    errorBox.appendChild(link);
-    show(errorBox);
+  function validate(field) {
+    field.setCustomValidity('');
+    if (field.validity.valueMissing) {
+      field.setCustomValidity(t('contact-required', 'Preencha este campo.'));
+    } else if (field.validity.typeMismatch) {
+      field.setCustomValidity(t('contact-invalid-email', 'Informe um endereço de e-mail válido.'));
+    }
   }
 
-  form.addEventListener('submit', function (event) {
+  for (const field of fields) {
+    field.addEventListener('input', () => validate(field));
+    field.addEventListener('invalid', () => validate(field));
+  }
+  document.addEventListener('portfolio:langchange', () => {
+    for (const field of fields) validate(field);
+    if (errorData) renderError();
+  });
+
+  form.addEventListener('submit', async event => {
     event.preventDefault();
-    if (!form.checkValidity()) { form.reportValidity(); return; }
+    if (button.disabled) return;
+    errorData = undefined;
     show(loading);
     button.disabled = true;
 
-    var body = new URLSearchParams(new FormData(form)).toString();
-
-    fetch('/', {
-      method: 'POST',
-      headers: { 'Content-Type': 'application/x-www-form-urlencoded' },
-      body: body,
-      redirect: 'manual' // o Netlify responde com um redirecionamento; ele já indica sucesso
-    })
-      .then(function (response) {
-        var ok = response.ok || response.type === 'opaqueredirect' || (response.status >= 300 && response.status < 400);
-        if (!ok) throw new Error('Status ' + response.status);
-        form.reset();
-        show(sentBox);
-      })
-      .catch(function (err) {
-        if (window.console) console.error('Falha ao enviar o formulário:', err);
-        showError();
-      })
-      .then(function () { button.disabled = false; });
+    const data = new FormData(form);
+    // Netlify injeta form-name no HTML ao registrar o formulário.
+    // Preencha também no POST JavaScript para manter o contrato explícito.
+    data.set('form-name', form.getAttribute('name'));
+    const endpoint = new URL(form.action);
+    try {
+      const response = await fetch(endpoint, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/x-www-form-urlencoded' },
+        body: new URLSearchParams(data)
+      });
+      const result = new URL(response.url);
+      if (!response.ok || result.origin !== endpoint.origin || result.pathname !== endpoint.pathname) {
+        throw new Error('O endpoint de agradecimento não confirmou o envio.');
+      }
+      form.reset();
+      show(sentBox);
+    } catch {
+      errorData = data;
+      renderError();
+      show(errorBox);
+    } finally {
+      button.disabled = false;
+    }
   });
 })();

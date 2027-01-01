@@ -1,21 +1,42 @@
 <!DOCTYPE html>
-<html lang="pt-BR">
+<html lang="pt-BR" data-lang="pt">
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <meta name="robots" content="noindex">
   <title>Mensagem enviada | Matheus Bezerra</title>
-  <link href="/assets/img/favicon.png" rel="icon">
-  <link href="/assets/vendor/bootstrap/css/bootstrap.min.css" rel="stylesheet">
-  <link href="/assets/css/main.css" rel="stylesheet">
+  <link rel="icon" href="/favicon.ico"/>
+<link rel="icon" type="image/png" sizes="16x16" href="/assets/img/favicon-16x16.png"/>
+<link rel="icon" type="image/png" sizes="32x32" href="/assets/img/favicon-32x32.png"/>
+<link rel="icon" type="image/png" sizes="48x48" href="/assets/img/favicon-48x48.png"/>
+<link rel="apple-touch-icon" sizes="180x180" href="/assets/img/apple-touch-icon.png?v=port-r01"/>
+<!-- Aplica o tema antes de carregar o CSS para evitar troca de cor no primeiro paint. -->
+<script src="/assets/js/theme.js?v=port-r01"></script>
+
+  <link href="/assets/vendor/bootstrap/css/bootstrap-portfolio.min.css" rel="stylesheet">
+  <link href="/assets/css/main.css?v=port-r02-r01" rel="stylesheet">
+<script defer src="/assets/js/i18n-en.js?v=port-r02-r01"></script>
+<script defer src="/assets/js/i18n.js?v=port-r01"></script>
+<script defer src="/assets/js/main.js?v=port-r02-r01"></script>
+<noscript><style>.site-controls { display: none; }</style></noscript>
 </head>
 <body data-title-pt="Mensagem enviada | Matheus Bezerra">
-  <main class="d-flex flex-column justify-content-center align-items-center text-center" style="min-height:100vh;padding:24px">
-    <h1 style="color:var(--heading-color)" data-i18n>Mensagem enviada</h1>
-    <p data-i18n>Obrigado pelo contato. Respondo assim que possível.</p>
-    <a href="/" class="btn btn-primary mt-3" data-i18n>Voltar ao portfólio</a>
+  <header class="header">
+<div aria-label="Preferências do site" class="site-controls" data-i18n-aria-label="preferencias-do-site" role="group">
+<div class="lang-toggle" id="lang-toggle" role="group" aria-label="Idioma" data-i18n-aria-label="language-group">
+<button type="button" data-lang="pt" aria-label="PT (Português do Brasil)" data-i18n-aria-label="portugues-do-brasil" aria-pressed="true">PT</button>
+<button type="button" data-lang="en" aria-label="EN (Inglês dos Estados Unidos)" data-i18n-aria-label="ingles-dos-estados-unidos" aria-pressed="false">EN</button>
+</div>
+<button aria-label="Ativar tema escuro" aria-pressed="false" class="theme-toggle" id="theme-toggle" type="button">
+<svg aria-hidden="true" class="icon-sun" fill="none" height="22" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="2" viewBox="0 0 24 24" width="22"><circle cx="12" cy="12" r="4"></circle><path d="M12 2v2M12 20v2M4.93 4.93l1.41 1.41M17.66 17.66l1.41 1.41M2 12h2M20 12h2M4.93 19.07l1.41-1.41M17.66 6.34l1.41-1.41"></path></svg>
+<svg aria-hidden="true" class="icon-moon" fill="none" height="22" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="2" viewBox="0 0 24 24" width="22"><path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"></path></svg>
+</button>
+</div>
+  </header>
+  <main class="thank-you text-center">
+    <h1 data-i18n="mensagem-enviada">Mensagem enviada</h1>
+    <p data-i18n="obrigado-pelo-contato-respondo-assim">Obrigado pelo contato. Respondo assim que possível.</p>
+    <a href="/" class="btn btn-primary mt-3" data-portfolio-home data-i18n="voltar-ao-portfolio">Voltar ao portfólio</a>
   </main>
-  <script src="/assets/js/i18n-en.js"></script>
-  <script src="/assets/js/i18n.js"></script>
 </body>
 </html>

@@ -1,175 +1,183 @@
-/**
- * Idioma (PT-BR / EN) e texto digitado do topo.
- *
- * Como funciona:
- * - Todo elemento com data-i18n tem o texto em português no próprio HTML.
- *   O texto em português é a chave do dicionário em assets/js/i18n-en.js.
- * - Atributos (alt, aria-label, placeholder, title) entram em data-i18n-attr.
- * - Para adicionar ou mudar um texto: edite o HTML em português e
- *   a tradução correspondente em i18n-en.js.
- */
-(function () {
+/* O HTML contém o português. As chaves são independentes da redação. */
+(() => {
   'use strict';
 
-  var EN = window.I18N_EN || {};
-  var STORAGE_KEY = 'user-lang';
+  const english = window.I18N_EN ?? {};
+  const storageKey = 'user-lang';
+  const root = document.documentElement;
+  const buttons = [...document.querySelectorAll('#lang-toggle button')];
+  const messages = [
+    {
+      selector: '[data-i18n]',
+      read(element) {
+        const walker = document.createTreeWalker(element, NodeFilter.SHOW_TEXT);
+        const nodes = [];
+        while (walker.nextNode()) {
+          if (walker.currentNode.data.trim()) nodes.push(walker.currentNode);
+        }
+        const originals = nodes.map(node => node.data);
+        return {
+          key: element.dataset.i18n,
+          update(translation) {
+            const values = Array.isArray(translation) ? translation : [translation];
+            nodes.forEach((node, index) => {
+              const original = originals[index];
+              const value = values.length === nodes.length ? values[index] : null;
+              node.data = typeof value === 'string'
+                ? original.replace(original.trim(), () => value)
+                : original;
+            });
+          }
+        };
+      }
+    },
+    ...['alt', 'aria-label', 'placeholder', 'title', 'content'].map(attribute => ({
+      selector: '[data-i18n-' + attribute + ']',
+      read(element) {
+        const original = element.getAttribute(attribute);
+        return {
+          key: element.getAttribute('data-i18n-' + attribute),
+          update: value => element.setAttribute(attribute, value ?? original)
+        };
+      }
+    }))
+  ].flatMap(({ selector, read }) => [...document.querySelectorAll(selector)].map(read));
 
-  var META = {
+  const topics = {
+    pt: ['Engenharia de Software', 'FinOps e Cloud', 'Cibersegurança', 'IA aplicada'],
+    en: ['Software Engineering', 'FinOps and Cloud', 'Cybersecurity', 'Applied AI']
+  };
+  const motion = window.matchMedia('(prefers-reduced-motion: reduce)');
+  const typedText = document.querySelector('.typed');
+  let animation;
+  let language = 'pt';
+
+  function renderFocus() {
+    if (!typedText) return;
+    animation?.destroy();
+    animation = undefined;
+    delete typedText.dataset.animated;
+    const items = topics[language];
+    typedText.textContent = items[0];
+    if (motion.matches || typeof window.Typed !== 'function') return;
+    try {
+      animation = new window.Typed(typedText, {
+        strings: items,
+        contentType: null,
+        loop: true,
+        smartBackspace: false,
+        showCursor: false,
+        typeSpeed: 42,
+        backSpeed: 22,
+        backDelay: 2900
+      });
+      typedText.dataset.animated = '';
+    } catch {
+      typedText.textContent = items[0];
+    }
+  }
+
+  if (typedText) {
+    // Todas as frases participam do tamanho da mesma célula. A grade
+    // repete a medição quando fontes ou viewport alteram as quebras de linha.
+    for (const text of [...topics.pt, ...topics.en]) {
+      const sample = document.createElement('span');
+      sample.className = 'focus-measure';
+      sample.setAttribute('aria-hidden', 'true');
+      sample.textContent = text;
+      typedText.before(sample);
+    }
+    motion.addEventListener('change', renderFocus);
+  }
+
+  const pageMeta = {
     pt: {
       title: 'Matheus Bezerra | Portfólio de Desenvolvimento de Software',
-      description: 'Matheus Bezerra, estudante de Desenvolvimento de Software Multiplataforma e pesquisador acadêmico na FATEC Porto Ferreira. Engenharia de Software, FinOps, Cibersegurança, Análise de Dados e IA aplicada.',
-      ogTitle: 'Matheus Bezerra | Portfólio de Desenvolvimento de Software',
-      ogDescription: 'Estudante de DSM e pesquisador acadêmico na FATEC Porto Ferreira. Engenharia de Software, FinOps, Cibersegurança e IA aplicada.',
+      description: 'Matheus Bezerra, estudante de Desenvolvimento de Software Multiplataforma e pesquisador acadêmico na FATEC Porto Ferreira. Conheça seus projetos de software e sua trajetória.',
       locale: 'pt_BR'
     },
     en: {
       title: 'Matheus Bezerra | Software Development Portfolio',
-      description: 'Matheus Bezerra, Multiplatform Software Development student and academic researcher at FATEC Porto Ferreira. Software Engineering, FinOps, Cybersecurity, Data Analysis and Applied AI.',
-      ogTitle: 'Matheus Bezerra | Software Development Portfolio',
-      ogDescription: 'DSM student and academic researcher at FATEC Porto Ferreira. Software Engineering, FinOps, Cybersecurity and Applied AI.',
+      description: 'Explore software projects and academic research by Matheus Bezerra, a Multiplatform Software Development student at FATEC Porto Ferreira.',
       locale: 'en_US'
     }
   };
 
-  function norm(s) { return String(s).replace(/\s+/g, ' ').trim(); }
-  function safeGet(k) { try { return localStorage.getItem(k); } catch (e) { return null; } }
-  function safeSet(k, v) { try { localStorage.setItem(k, v); } catch (e) { /* segue sem salvar */ } }
+  function apply(next) {
+    language = next;
+    root.lang = next === 'en' ? 'en-US' : 'pt-BR';
+    root.dataset.lang = next;
 
-  var textEls = Array.prototype.map.call(document.querySelectorAll('[data-i18n]'), function (el) {
-    return { el: el, orig: el.innerHTML, key: norm(el.innerHTML) };
-  });
+    for (const { key, update } of messages) update(next === 'en' ? english[key] : undefined);
+    for (const button of buttons) button.setAttribute('aria-pressed', String(button.dataset.lang === next));
 
-  var attrEls = Array.prototype.map.call(document.querySelectorAll('[data-i18n-attr]'), function (el) {
-    return {
-      el: el,
-      attrs: el.getAttribute('data-i18n-attr').split('|').map(function (name) {
-        var v = el.getAttribute(name) || '';
-        return { name: name, orig: v, key: norm(v) };
-      })
-    };
-  });
-
-  var lang = 'pt';
-  var typed = null;
-  var typedEl = document.querySelector('.typed');
-  var heroTitle = document.querySelector('.hero-title');
-  var reduceMotion = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
-
-  function detectLanguage() {
-    var q = new URLSearchParams(window.location.search).get('lang');
-    if (q === 'en' || q === 'pt') return q;
-    var saved = safeGet(STORAGE_KEY);
-    if (saved === 'en' || saved === 'pt') return saved;
-    var nav = (navigator.languages && navigator.languages[0]) || navigator.language || 'pt';
-    return /^pt/i.test(nav) ? 'pt' : 'en';
-  }
-
-  function translate(ptKey) {
-    return lang === 'en' && EN[ptKey] ? EN[ptKey] : ptKey;
-  }
-
-  function setMeta(selector, attr, value) {
-    var node = document.querySelector(selector);
-    if (node) node.setAttribute(attr, value);
-  }
-
-  /* ---------- Texto digitado sem "tremer" a página ----------
-     A altura do título é travada na maior altura que qualquer uma das
-     frases ocupa. Assim o restante da página nunca muda de posição. */
-  function typedItems() {
-    if (!typedEl) return [];
-    var raw = lang === 'en' ? typedEl.getAttribute('data-typed-items-en') : typedEl.getAttribute('data-typed-items');
-    return (raw || '').split(',').map(function (s) { return s.trim(); }).filter(Boolean);
-  }
-
-  function reserveTitleHeight() {
-    if (!heroTitle || !typedEl) return;
-    var items = typedItems();
-    if (!items.length) return;
-    heroTitle.style.minHeight = '';
-    var clone = heroTitle.cloneNode(true);
-    clone.removeAttribute('id');
-    clone.setAttribute('aria-hidden', 'true');
-    clone.style.cssText = 'position:absolute;left:-9999px;top:0;visibility:hidden;pointer-events:none;min-height:0;height:auto;width:' + heroTitle.clientWidth + 'px;';
-    var cloneTyped = clone.querySelector('.typed');
-    heroTitle.parentNode.appendChild(clone);
-    var max = 0;
-    items.forEach(function (text) {
-      cloneTyped.textContent = text;
-      max = Math.max(max, clone.getBoundingClientRect().height);
-    });
-    clone.parentNode.removeChild(clone);
-    heroTitle.style.minHeight = Math.ceil(max) + 'px';
-  }
-
-  function startTyped() {
-    if (!typedEl) return;
-    if (typed) { typed.destroy(); typed = null; }
-    typedEl.textContent = '';
-    var items = typedItems();
-    reserveTitleHeight();
-    if (!items.length) return;
-    if (reduceMotion || typeof Typed === 'undefined') { typedEl.textContent = items[0]; return; }
-    typed = new Typed(typedEl, {
-      strings: items,
-      loop: true,
-      typeSpeed: 90,
-      backSpeed: 45,
-      backDelay: 2000
-    });
-  }
-
-  function apply(next, persist) {
-    lang = next === 'en' ? 'en' : 'pt';
-    var root = document.documentElement;
-    root.setAttribute('lang', lang === 'en' ? 'en' : 'pt-BR');
-    root.setAttribute('data-lang', lang);
-
-    textEls.forEach(function (t) {
-      t.el.innerHTML = (lang === 'en' && EN[t.key]) ? EN[t.key] : t.orig;
-    });
-
-    attrEls.forEach(function (a) {
-      a.attrs.forEach(function (at) {
-        a.el.setAttribute(at.name, (lang === 'en' && EN[at.key]) ? EN[at.key] : at.orig);
-      });
-    });
-
-    if (document.querySelector('meta[property="og:title"]')) {
-      var m = META[lang];
-      document.title = m.title;
-      setMeta('meta[name="description"]', 'content', m.description);
-      setMeta('meta[property="og:title"]', 'content', m.ogTitle);
-      setMeta('meta[property="og:description"]', 'content', m.ogDescription);
-      setMeta('meta[property="og:locale"]', 'content', m.locale);
-    } else if (document.body.getAttribute('data-title-pt')) {
-      document.title = translate(document.body.getAttribute('data-title-pt'));
+    const home = document.querySelector('[data-portfolio-home]');
+    if (home) {
+      home.href = '/?lang=' + next;
+      document.title = translate('thanks-page-title', document.body.dataset.titlePt);
+    } else {
+      const meta = pageMeta[next];
+      document.title = meta.title;
+      const values = {
+        'meta[name="description"]': meta.description,
+        'meta[property="og:title"]': meta.title,
+        'meta[property="og:description"]': meta.description,
+        'meta[property="og:locale"]': meta.locale,
+        'meta[property="og:locale:alternate"]': pageMeta[next === 'en' ? 'pt' : 'en'].locale,
+        'meta[name="twitter:title"]': meta.title,
+        'meta[name="twitter:description"]': meta.description
+      };
+      for (const [selector, content] of Object.entries(values)) {
+        document.querySelector(selector)?.setAttribute('content', content);
+      }
     }
 
-    var toggle = document.getElementById('lang-toggle');
-    if (toggle) toggle.setAttribute('data-current', lang);
-
-    if (persist) safeSet(STORAGE_KEY, lang);
-    startTyped();
-    document.dispatchEvent(new CustomEvent('portfolio:langchange', { detail: { lang: lang } }));
+    renderFocus();
+    document.dispatchEvent(new CustomEvent('portfolio:langchange', { detail: { lang: next } }));
   }
 
-  var toggleBtn = document.getElementById('lang-toggle');
-  if (toggleBtn) {
-    toggleBtn.addEventListener('click', function () { apply(lang === 'en' ? 'pt' : 'en', true); });
+  function translate(key, fallback) {
+    return language === 'en' ? english[key] ?? fallback : fallback;
   }
 
-  var resizeTimer = null;
-  window.addEventListener('resize', function () {
-    clearTimeout(resizeTimer);
-    resizeTimer = setTimeout(reserveTitleHeight, 150);
-  });
-  if (document.fonts && document.fonts.ready) document.fonts.ready.then(reserveTitleHeight);
+  function storedLanguage() {
+    try { return localStorage.getItem(storageKey); } catch { return null; }
+  }
 
-  window.PortfolioI18n = {
-    get lang() { return lang; },
-    t: translate
-  };
+  const valid = value => value === 'pt' || value === 'en';
+  function applyFromLocation() {
+    const query = new URLSearchParams(location.search).get('lang');
+    const saved = storedLanguage();
+    apply(valid(query) ? query : valid(saved) ? saved : 'pt');
+  }
 
-  apply(detectLanguage(), false);
+  for (const button of buttons) {
+    button.addEventListener('click', () => {
+      const next = button.dataset.lang;
+      try { localStorage.setItem(storageKey, next); } catch { /* Escolha válida na página atual. */ }
+      const url = new URL(location.href);
+      url.searchParams.set('lang', next);
+      history.replaceState(history.state, '', url);
+      if (next === language) return;
+
+      // Mantém a seção em leitura à mesma altura quando blocos anteriores
+      // ganham ou perdem linhas na troca de idioma.
+      const header = document.querySelector('.header');
+      const top = (header?.getBoundingClientRect().bottom ?? 0) + 24;
+      const sections = [...document.querySelectorAll('main > section')];
+      const current = sections.find(section => section.getBoundingClientRect().bottom > top);
+      const previousTop = current?.getBoundingClientRect().top;
+      apply(next);
+      if (current && window.scrollY > 0) {
+        window.scrollBy({
+          top: current.getBoundingClientRect().top - previousTop,
+          behavior: 'instant'
+        });
+      }
+    });
+  }
+
+  window.PortfolioI18n = { get lang() { return language; }, t: translate };
+  window.addEventListener('popstate', applyFromLocation);
+  applyFromLocation();
 })();
