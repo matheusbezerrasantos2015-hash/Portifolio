@@ -211,6 +211,7 @@ window.I18N_EN = {
   "seu-e-mail": "Your email",
   "seu-email": "Your Email",
   "mensagem": "Message",
+  "assunto": "Subject",
   "enviando": "Sending...",
   "mensagem-enviada-com-sucesso-obrigado": "Thanks for reaching out. Your message was sent.",
   "enviar-mensagem": "Send message",

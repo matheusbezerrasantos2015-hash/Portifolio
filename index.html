@@ -36,13 +36,22 @@
 <link href="assets/vendor/bootstrap/css/bootstrap-portfolio.min.css" rel="stylesheet"/>
 <link href="assets/vendor/bootstrap-icons/bootstrap-icons-portfolio.css" rel="stylesheet"/>
 <!-- Main CSS File -->
-<link href="assets/css/main.css?v=port-r01" rel="stylesheet"/>
+<link href="assets/css/main.css?v=port-r02-r01" rel="stylesheet"/>
 <script defer src="assets/vendor/typed.js/typed.umd.js"></script>
-<script defer src="assets/js/i18n-en.js?v=port-r01"></script>
+<script defer src="assets/js/i18n-en.js?v=port-r02-r01"></script>
 <script defer src="assets/js/i18n.js?v=port-r01"></script>
-<script defer src="assets/js/main.js?v=port-r01"></script>
-<script defer src="assets/js/contact.js?v=port-r01"></script>
-<noscript><style>.site-controls { display: none; }</style></noscript>
+<script defer src="assets/js/main.js?v=port-r02-r01"></script>
+<script defer src="assets/js/contact.js?v=port-r02-r01"></script>
+<noscript>
+<style>
+  .site-controls, .header .mobile-toggle { display: none; }
+  @media (max-width: 900px) {
+    .header { position: relative; }
+    .header .nav-links { display: block; }
+    .header .nav-links ul { flex-wrap: wrap; }
+  }
+</style>
+</noscript>
 </head>
 <body class="index-page">
 <a class="skip-link" href="#main-content" data-i18n="ir-para-o-conteudo">Ir para o conteúdo</a>
@@ -72,7 +81,7 @@
 <span></span>
 <span></span>
 </button>
-<nav class="mobile-menu" id="mobile-menu" aria-label="Navegação principal" data-i18n-aria-label="navegacao-principal">
+<nav class="mobile-menu" id="mobile-menu" aria-label="Navegação principal" data-i18n-aria-label="navegacao-principal" hidden>
 <ul>
 <li><a data-i18n="inicio" href="#hero">Início</a></li>
 <li><a data-i18n="sobre" href="#about">Sobre</a></li>
@@ -729,15 +738,17 @@
 <div class="col-lg-7">
 <div class="contact-form">
 <h3 data-i18n="entre-em-contato">Entre em contato</h3>
-<form action="/obrigado/" class="php-email-form" data-netlify="true" method="POST" name="contato" netlify-honeypot="bot-field">
-<input name="form-name" type="hidden" value="contato"/>
-<p class="d-none"><label><span data-i18n="nao-preencha">Não preencha:</span> <input name="bot-field"/></label></p>
+<form name="contato" method="POST" action="/obrigado/" data-netlify="true" netlify-honeypot="bot-field" class="php-email-form">
+<p hidden><label><span data-i18n="nao-preencha">Não preencha:</span> <input name="bot-field" autocomplete="off"/></label></p>
 <div class="row gy-4">
 <div class="col-md-6">
 <input aria-label="Seu nome" autocomplete="name" class="form-control" data-i18n-aria-label="seu-nome" data-i18n-placeholder="seu-nome-2" name="name" placeholder="Seu Nome" required="" type="text"/>
 </div>
 <div class="col-md-6">
 <input aria-label="Seu e-mail" autocomplete="email" class="form-control" data-i18n-aria-label="seu-e-mail" data-i18n-placeholder="seu-email" name="email" placeholder="Seu Email" required="" type="email"/>
+</div>
+<div class="col-12">
+<input aria-label="Assunto" class="form-control" data-i18n-aria-label="assunto" data-i18n-placeholder="assunto" name="assunto" placeholder="Assunto" required="" maxlength="150" type="text"/>
 </div>
 <div class="col-12">
 <textarea aria-label="Mensagem" class="form-control" data-i18n-aria-label="mensagem" data-i18n-placeholder="mensagem" name="message" placeholder="Mensagem" required="" rows="6"></textarea>

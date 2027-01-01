@@ -16,7 +16,6 @@
       if (restoreFocus) menuButton.focus();
     }
 
-    header.dataset.menuReady = '';
     setMenu(false);
     menuButton.addEventListener('click', () => setMenu(menu.hidden));
     menu.addEventListener('click', event => {

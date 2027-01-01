@@ -209,7 +209,7 @@ button[type="submit"]:active {
 @media (max-width: 900px) {
   .nav-links { display: none; }
 
-  .header[data-menu-ready] .mobile-toggle {
+  .header .mobile-toggle {
     display: grid;
     align-content: center;
     justify-items: center;
@@ -242,9 +242,6 @@ button[type="submit"]:active {
     box-shadow: 0 12px 24px #081d3320;
   }
 
-  .header:not([data-menu-ready]) { position: relative; flex-wrap: wrap; }
-  .header:not([data-menu-ready]) .mobile-menu { position: static; width: 100%; box-shadow: none; }
-  .header:not([data-menu-ready]) .mobile-menu ul { display: flex; flex-wrap: wrap; gap: 0 12px; }
 }
 
 

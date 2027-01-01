@@ -18,7 +18,7 @@
   }
 
   function renderError() {
-    const subject = t('contact-email-subject', 'Contato pelo portfólio');
+    const subject = t('contact-email-subject', 'Contato pelo portfólio') + ' — ' + errorData.get('assunto');
     const body = errorData.get('message') + '\n\n' + errorData.get('name') + ' <' + errorData.get('email') + '>';
     const link = document.createElement('a');
     link.href = 'mailto:matheusbezerra7gbs@gmail.com?subject=' + encodeURIComponent(subject) +
@@ -53,14 +53,20 @@
     button.disabled = true;
 
     const data = new FormData(form);
+    // Netlify injeta form-name no HTML ao registrar o formulário.
+    // Preencha também no POST JavaScript para manter o contrato explícito.
+    data.set('form-name', form.name);
+    const endpoint = new URL(form.action);
     try {
-      const response = await fetch('/', {
+      const response = await fetch(endpoint, {
         method: 'POST',
         headers: { 'Content-Type': 'application/x-www-form-urlencoded' },
-        body: new URLSearchParams(data),
-        redirect: 'manual'
+        body: new URLSearchParams(data)
       });
-      if (!response.ok && response.type !== 'opaqueredirect') throw new Error('HTTP ' + response.status);
+      const result = new URL(response.url);
+      if (!response.ok || result.origin !== endpoint.origin || result.pathname !== endpoint.pathname) {
+        throw new Error('O endpoint de agradecimento não confirmou o envio.');
+      }
       form.reset();
       show(sentBox);
     } catch {
