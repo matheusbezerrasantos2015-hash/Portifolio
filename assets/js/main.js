@@ -92,22 +92,6 @@
   new PureCounter();
 
   /**
-   * Init typed.js
-   */
-  const selectTyped = document.querySelector('.typed');
-  if (selectTyped) {
-    let typed_strings = selectTyped.getAttribute('data-typed-items');
-    typed_strings = typed_strings.split(',');
-    new Typed('.typed', {
-      strings: typed_strings,
-      loop: true,
-      typeSpeed: 100,
-      backSpeed: 50,
-      backDelay: 2000
-    });
-  }
-
-  /**
    * Animate the skills items on reveal
    */
   let skillsAnimation = document.querySelectorAll('.skills-animation');
@@ -234,41 +218,45 @@
 
   /**
    * Theme toggle system
+   * O armazenamento pode falhar (navegador interno de apps, modo privado),
+   * por isso todo acesso ao localStorage fica protegido.
    */
   const toggleButton = document.getElementById('theme-toggle');
   const body = document.body;
-  const themeIcon = document.getElementById('theme-icon');
   const storageKey = 'user-theme';
   const darkThemeClass = 'dark-theme';
 
-  function setTheme(theme) {
-    if (theme === 'dark') {
-      body.classList.add(darkThemeClass);
-      localStorage.setItem(storageKey, 'dark');
-      themeIcon.textContent = '🌙';
-    } else {
-      body.classList.remove(darkThemeClass);
-      localStorage.setItem(storageKey, 'light');
-      themeIcon.textContent = '☀️';
-    }
+  function readTheme() {
+    try { return localStorage.getItem(storageKey); } catch (e) { return null; }
+  }
+
+  function saveTheme(theme) {
+    try { localStorage.setItem(storageKey, theme); } catch (e) { /* segue sem salvar */ }
+  }
+
+  function setTheme(theme, persist) {
+    const dark = theme === 'dark';
+    body.classList.toggle(darkThemeClass, dark);
+    document.documentElement.style.colorScheme = dark ? 'dark' : 'light';
+    if (toggleButton) toggleButton.setAttribute('aria-pressed', String(dark));
+    if (persist) saveTheme(theme);
   }
 
   function initializeTheme() {
-    const savedTheme = localStorage.getItem(storageKey);
-    if (savedTheme) {
-      setTheme(savedTheme);
+    const savedTheme = readTheme();
+    if (savedTheme === 'dark' || savedTheme === 'light') {
+      setTheme(savedTheme, false);
       return;
     }
     const prefersDark = window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches;
-    setTheme(prefersDark ? 'dark' : 'light');
+    setTheme(prefersDark ? 'dark' : 'light', false);
   }
 
   initializeTheme();
 
   if (toggleButton) {
     toggleButton.addEventListener('click', () => {
-      const isDark = body.classList.contains(darkThemeClass);
-      setTheme(isDark ? 'light' : 'dark');
+      setTheme(body.classList.contains(darkThemeClass) ? 'light' : 'dark', true);
     });
   }
 

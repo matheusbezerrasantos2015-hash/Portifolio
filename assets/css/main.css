@@ -56,61 +56,6 @@ body {
     --surface-color 0.4s ease;
 }
 
-/* Estilização Moderna e Limpa para o Botão de Alternância de Tema */
-
-#theme-toggle {
-  /* Layout e Posição (ajuste conforme a necessidade do seu layout) */
-  position: fixed;/* Fixa o botão na tela */
-  top: 10px;
-  left: 20px;
-  z-index: 1000;/* Garante que fique acima de outros elementos */
-  /* Aparência */
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  width: 48px;/* Tamanho fixo */
-  height: 48px;
-  padding: 0;
-  /* Cores e Fundo */
-  background-color: var(--surface-color);/* Fundo do botão (muda no dark mode) */
-  color: var(--default-color);/* Cor do ícone */
-  /* Borda e Sombra */
-  border: none;/* Remove a borda padrão */
-  border-radius: 50%;/* Torna o botão perfeitamente redondo */
-  box-shadow: 0 4px 12px rgba(0, 0, 0, 0.1);/* Sombra suave para profundidade */
-  /* Interatividade */
-  cursor: pointer;
-  transition:
-    background-color 0.3s ease,
-    color 0.3s ease,
-    box-shadow 0.3s ease,
-    transform 0.2s ease;
-}
-
-#theme-toggle:hover {
-  background-color: color-mix(in srgb, var(--surface-color), var(--accent-color) 10%);/* Pequeno destaque no hover */
-  transform: translateY(-1px);/* Efeito de elevação sutil */
-  box-shadow: 0 6px 16px rgba(0, 0, 0, 0.15);
-}
-
-#theme-toggle:active {
-  transform: scale(0.95);/* Efeito de clique */
-  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.1);
-}
-
-#theme-icon {
-  /* Estilização do Ícone (sol/lua) */
-  font-size: 1.5rem;/* Tamanho do ícone */
-  line-height: 1;
-  display: block;
-  transition: transform 0.3s ease;/* Transição para o efeito de rotação */
-}
-
-/* Efeito Bônus: Rotação no Clique */
-#theme-toggle:hover #theme-icon {
-  transform: rotate(15deg);
-}
-
 /* Aplica as variáveis CSS ao corpo, para que as mudanças funcionem */
 body {
   color: var(--default-color);
@@ -2017,7 +1962,7 @@ section,
 @media (max-width: 575px) {
   .about .about-facts > div { flex-direction: column; gap: 2px; padding: 8px 0; }
   .about .about-facts dt { flex: 0 0 auto; }
-  .hero .hero-stats { display: flex; justify-content: center; gap: 36px; }
+  .hero .hero-stats { display: flex; flex-direction: row; flex-wrap: wrap; justify-content: center; gap: 12px 36px; }
 }
 
 /* ===== Cards de projeto ===== */
@@ -2036,4 +1981,136 @@ section,
   display: flex;
   gap: 10px;
   align-items: center;
+}
+
+
+/* ============================================================
+   Controles do site: idioma e tema
+   ============================================================ */
+.site-controls {
+  position: fixed;
+  top: 16px;
+  left: 16px;
+  z-index: 10000;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+
+.site-controls button {
+  -webkit-appearance: none;
+  appearance: none;
+  margin: 0;
+  font-family: var(--nav-font, inherit);
+  cursor: pointer;
+  border: 1px solid color-mix(in srgb, var(--default-color), transparent 84%);
+  background: color-mix(in srgb, var(--surface-color), transparent 6%);
+  -webkit-backdrop-filter: blur(10px);
+  backdrop-filter: blur(10px);
+  box-shadow: 0 4px 16px rgba(10, 20, 40, 0.14);
+  transition: transform 0.2s ease, box-shadow 0.25s ease, background 0.25s ease;
+}
+
+.site-controls button:hover {
+  transform: translateY(-1px);
+  box-shadow: 0 8px 22px rgba(10, 20, 40, 0.2);
+}
+
+.site-controls button:active { transform: translateY(0) scale(0.97); }
+
+.site-controls button:focus-visible {
+  outline: 3px solid color-mix(in srgb, var(--accent-color), transparent 35%);
+  outline-offset: 2px;
+}
+
+/* Idioma: seletor deslizante PT | EN */
+.lang-toggle {
+  position: relative;
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  align-items: center;
+  width: 92px;
+  height: 44px;
+  padding: 4px;
+  border-radius: 999px;
+  font-size: 13px;
+  font-weight: 700;
+  letter-spacing: 0.05em;
+  color: color-mix(in srgb, var(--default-color), transparent 30%);
+}
+
+.lang-toggle .lang-thumb {
+  position: absolute;
+  top: 4px;
+  left: 4px;
+  width: calc(50% - 4px);
+  height: calc(100% - 8px);
+  border-radius: 999px;
+  background: var(--accent-color);
+  box-shadow: 0 3px 10px color-mix(in srgb, var(--accent-color), transparent 55%);
+  transition: transform 0.35s cubic-bezier(0.4, 0, 0.2, 1);
+}
+
+html[data-lang="en"] .lang-toggle .lang-thumb { transform: translateX(100%); }
+
+.lang-toggle .lang-opt {
+  position: relative;
+  z-index: 1;
+  text-align: center;
+  transition: color 0.25s ease;
+}
+
+html[data-lang="pt"] .lang-opt[data-lang="pt"],
+html[data-lang="en"] .lang-opt[data-lang="en"] { color: #ffffff; }
+
+/* Tema: sol e lua com troca animada */
+.theme-toggle {
+  position: relative;
+  width: 44px;
+  height: 44px;
+  padding: 0;
+  border-radius: 50%;
+  display: grid;
+  place-items: center;
+  overflow: hidden;
+}
+
+.theme-toggle svg {
+  position: absolute;
+  transition: transform 0.5s cubic-bezier(0.4, 0, 0.2, 1), opacity 0.35s ease;
+}
+
+.theme-toggle .icon-sun { color: #f59e0b; opacity: 1; transform: rotate(0) scale(1); }
+.theme-toggle .icon-moon { color: #a5b4fc; opacity: 0; transform: rotate(-80deg) scale(0.4); }
+
+body.dark-theme .theme-toggle .icon-sun { opacity: 0; transform: rotate(80deg) scale(0.4); }
+body.dark-theme .theme-toggle .icon-moon { opacity: 1; transform: rotate(0) scale(1); }
+
+@media (max-width: 575px) {
+  .site-controls { top: 14px; left: 12px; gap: 8px; }
+  .lang-toggle { width: 84px; height: 42px; }
+  .theme-toggle { width: 42px; height: 42px; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .site-controls button, .lang-toggle .lang-thumb, .theme-toggle svg { transition: none; }
+}
+
+/* Título do topo: altura reservada para o texto digitado não mexer a página */
+.hero .hero-title { overflow-anchor: none; }
+
+/* Publicação: nota e link do DOI */
+.publications .pub-note { margin: 14px 0 6px; font-size: 15px; }
+.publications .pub-link {
+  display: inline-block;
+  margin-top: 8px;
+  font-weight: 600;
+  color: var(--accent-color);
+}
+
+/* Formulário: mensagem de erro com alternativa por e-mail */
+.php-email-form .error-message a {
+  color: inherit;
+  font-weight: 700;
+  text-decoration: underline;
 }
