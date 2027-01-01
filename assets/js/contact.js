@@ -55,7 +55,7 @@
     const data = new FormData(form);
     // Netlify injeta form-name no HTML ao registrar o formulário.
     // Preencha também no POST JavaScript para manter o contrato explícito.
-    data.set('form-name', form.name);
+    data.set('form-name', form.getAttribute('name'));
     const endpoint = new URL(form.action);
     try {
       const response = await fetch(endpoint, {
